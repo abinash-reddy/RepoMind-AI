@@ -23,11 +23,11 @@ export const MAX_AGENT_CONTEXT_BYTES = 180 * 1024; // 180 KB total
 export const AGENT_TIMEOUT_MS = 45_000;
 
 const LANGUAGE_COLOR_PALETTE = [
-  "bg-indigo-500",
-  "bg-blue-500",
-  "bg-violet-500",
-  "bg-purple-400",
-  "bg-sky-400",
+  "bg-[#0049B7]",
+  "bg-[#FF1D58]",
+  "bg-[#00D0FF]",
+  "bg-[#F75990]",
+  "bg-[#FFF685]",
 ];
 
 const SYSTEM_PROMPT = `You are RepoMind AI, a senior software architect analyzing a public GitHub repository.
@@ -62,9 +62,26 @@ export class AgentExecutionError extends Error {
   }
 }
 
+export type AgentStageId =
+  | "validate"
+  | "info"
+  | "readme"
+  | "structure"
+  | "technologies"
+  | "architecture"
+  | "report";
+
+export interface AgentStageEvent {
+  stageId: AgentStageId;
+  status: "active" | "completed";
+  toolName?: string;
+  message?: string;
+}
+
 export interface RunRepoMindAgentOptions {
   modelId?: string;
   abortSignal?: AbortSignal;
+  onStageEvent?: (event: AgentStageEvent) => void;
 }
 
 /**
@@ -109,6 +126,14 @@ export async function runRepoMindAgent(
   let filesReadCount = 0;
   let totalContextBytes = 0;
 
+  const emit = options.onStageEvent;
+  emit?.({
+    stageId: "info",
+    status: "active",
+    toolName: "getRepositoryInfo",
+    message: `Starting AI analysis for ${owner}/${repo}...`,
+  });
+
   const tools = {
     getRepositoryInfo: tool({
       description:
@@ -118,9 +143,21 @@ export async function runRepoMindAgent(
         repo: z.string().describe("GitHub repository name"),
       }),
       execute: async () => {
+        emit?.({
+          stageId: "info",
+          status: "active",
+          toolName: "getRepositoryInfo",
+          message: "Fetching repository metadata from GitHub REST API...",
+        });
         // Always bind to validated owner/repo from the API request
         const info = await getRepositoryInfo(owner, repo);
         captured.info = info;
+        emit?.({
+          stageId: "info",
+          status: "completed",
+          toolName: "getRepositoryInfo",
+          message: `Fetched metadata for ${info.fullName}`,
+        });
         return info;
       },
     }),
@@ -133,11 +170,23 @@ export async function runRepoMindAgent(
         repo: z.string(),
       }),
       execute: async () => {
+        emit?.({
+          stageId: "readme",
+          status: "active",
+          toolName: "getRepositoryReadme",
+          message: "Reading and decoding repository README...",
+        });
         const readme = await getRepositoryReadme(owner, repo);
         captured.readme = readme;
         if (readme.content) {
           totalContextBytes += Buffer.byteLength(readme.content, "utf-8");
         }
+        emit?.({
+          stageId: "readme",
+          status: "completed",
+          toolName: "getRepositoryReadme",
+          message: readme.found ? `Read ${readme.path}` : "No README found",
+        });
         return {
           found: readme.found,
           path: readme.path,
@@ -160,6 +209,12 @@ export async function runRepoMindAgent(
           .describe("Branch name, e.g. main or master"),
       }),
       execute: async ({ branch }) => {
+        emit?.({
+          stageId: "structure",
+          status: "active",
+          toolName: "getRepositoryStructure",
+          message: "Exploring repository directory tree...",
+        });
         const targetBranch = branch || captured.info?.defaultBranch || "main";
         const structure = await getRepositoryStructure(
           owner,
@@ -167,6 +222,12 @@ export async function runRepoMindAgent(
           targetBranch
         );
         captured.structure = structure;
+        emit?.({
+          stageId: "structure",
+          status: "completed",
+          toolName: "getRepositoryStructure",
+          message: `Indexed ${structure.returnedEntries} tree entries`,
+        });
         return {
           branch: structure.branch,
           totalEntriesInRepo: structure.totalEntriesInRepo,
@@ -190,8 +251,20 @@ export async function runRepoMindAgent(
         repo: z.string(),
       }),
       execute: async () => {
+        emit?.({
+          stageId: "technologies",
+          status: "active",
+          toolName: "getRepositoryLanguages",
+          message: "Detecting programming languages and stack...",
+        });
         const languages = await getRepositoryLanguages(owner, repo);
         captured.languages = languages;
+        emit?.({
+          stageId: "technologies",
+          status: "completed",
+          toolName: "getRepositoryLanguages",
+          message: `Detected ${languages.languages.length} language(s)`,
+        });
         return languages;
       },
     }),
@@ -204,6 +277,12 @@ export async function runRepoMindAgent(
         branch: z.string().optional(),
       }),
       execute: async ({ path, branch }) => {
+        emit?.({
+          stageId: "architecture",
+          status: "active",
+          toolName: "getFileContent",
+          message: `Inspecting ${path}...`,
+        });
         if (filesReadCount >= MAX_AGENT_FILE_READS) {
           return {
             error: `File read limit (${MAX_AGENT_FILE_READS}) reached. Synthesize the report with already retrieved data.`,
@@ -230,6 +309,13 @@ export async function runRepoMindAgent(
       },
     }),
   };
+
+  emit?.({
+    stageId: "report",
+    status: "active",
+    toolName: "gemini-2.5-flash",
+    message: "Synthesizing structured repository report...",
+  });
 
   const result = await generateText({
     model,
@@ -295,7 +381,7 @@ Use your tools to gather repository metadata, README, directory structure, langu
               {
                 name: info.primaryLanguage ?? "Unknown",
                 percentage: 100,
-                colorClass: "bg-indigo-500",
+                colorClass: "bg-[#0049B7]",
               },
             ],
       configFiles: report.technologyStack.configFiles,
@@ -330,6 +416,19 @@ Use your tools to gather repository metadata, README, directory structure, langu
     },
     recommendations: report.recommendations,
   };
+
+  emit?.({
+    stageId: "architecture",
+    status: "completed",
+    toolName: "getFileContent",
+    message: `Analyzed architecture across ${filesReadCount} inspected file(s)`,
+  });
+  emit?.({
+    stageId: "report",
+    status: "completed",
+    toolName: "gemini-2.5-flash",
+    message: "Final structured report ready",
+  });
 
   return {
     analysis,

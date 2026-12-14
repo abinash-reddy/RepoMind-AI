@@ -21,11 +21,13 @@ export function InstallationSection({
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-50 text-purple-600">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0049B7]/10 text-[#0049B7]">
               <Terminal className="h-4 w-4" />
             </div>
             <div>
-              <CardTitle>Installation Guide</CardTitle>
+              <CardTitle className="text-[#0049B7]">
+                Installation Guide
+              </CardTitle>
               <CardDescription>{installation.evidenceNote}</CardDescription>
             </div>
           </div>
@@ -43,7 +45,7 @@ export function InstallationSection({
                   key={req}
                   className="flex items-start gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/50 p-3 text-xs text-slate-700"
                 >
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-indigo-500" />
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0049B7]" />
                   <span>{req}</span>
                 </li>
               ))}
@@ -72,7 +74,7 @@ export function InstallationSection({
                     </div>
                     <CopyButton value={step.command} />
                   </div>
-                  <pre className="mt-2.5 overflow-x-auto rounded-lg border border-violet-100 bg-violet-50/50 px-3 py-2 font-mono text-xs text-slate-800">
+                  <pre className="mt-2.5 overflow-x-auto rounded-lg border border-[#E5EAF2] bg-[#F8FAFC] px-3 py-2 font-mono text-xs text-[#101828]">
                     <code>{step.command}</code>
                   </pre>
                 </div>
@@ -98,7 +100,7 @@ export function InstallationSection({
                     </p>
                     <CopyButton value={step.command} />
                   </div>
-                  <pre className="mt-2 overflow-x-auto rounded-lg border border-blue-100 bg-blue-50/50 px-3 py-2 font-mono text-xs text-slate-800">
+                  <pre className="mt-2 overflow-x-auto rounded-lg border border-[#00D0FF]/45 bg-[#00D0FF]/8 px-3 py-2 font-mono text-xs text-[#101828]">
                     <code>{step.command}</code>
                   </pre>
                 </div>

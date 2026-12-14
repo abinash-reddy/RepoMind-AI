@@ -20,7 +20,7 @@ const CATEGORY_META = {
   },
   Maintainability: {
     icon: Wrench,
-    badge: "purple" as const,
+    badge: "rose" as const,
   },
   "Missing Info": {
     icon: AlertTriangle,
@@ -36,11 +36,11 @@ export function RecommendationsSection({
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FFF685] text-[#101828]">
               <Lightbulb className="h-4 w-4" />
             </div>
             <div>
-              <CardTitle>Recommendations</CardTitle>
+              <CardTitle className="text-[#0049B7]">Recommendations</CardTitle>
               <CardDescription>
                 Documentation improvements, maintainability suggestions, and
                 possible missing project information
@@ -54,11 +54,16 @@ export function RecommendationsSection({
             {recommendations.map((item) => {
               const meta = CATEGORY_META[item.category];
               const Icon = meta.icon;
+              const isHighPriority = item.priority === "High";
 
               return (
                 <div
                   key={item.id}
-                  className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-white p-4 transition-colors hover:border-violet-200"
+                  className={`flex flex-col justify-between rounded-xl border p-4 transition-colors ${
+                    isHighPriority
+                      ? "border-[#101828]/15 bg-[#FFF685]/35"
+                      : "border-[#E5EAF2] bg-white hover:border-[#0049B7]/40"
+                  }`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
@@ -66,12 +71,16 @@ export function RecommendationsSection({
                         <Icon className="h-3 w-3" />
                         <span>{item.category}</span>
                       </Badge>
-                      <span className="text-[11px] font-medium text-slate-400">
+                      <span
+                        className={`text-[11px] font-semibold ${
+                          isHighPriority ? "text-[#FF1D58]" : "text-[#526078]"
+                        }`}
+                      >
                         {item.priority} priority
                       </span>
                     </div>
 
-                    <h4 className="mt-3 text-sm font-semibold text-slate-900">
+                    <h4 className="mt-3 text-sm font-semibold text-[#101828]">
                       {item.title}
                     </h4>
                     <p className="mt-1.5 text-xs leading-relaxed text-slate-600">

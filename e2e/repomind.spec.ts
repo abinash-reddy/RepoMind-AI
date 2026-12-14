@@ -184,20 +184,26 @@ test.describe("RepoMind AI QA Suite", () => {
     await page.goto("/");
     await submitRepoUrl(page, "https://github.com/vercel/ai");
 
-    // Loading state: verify stages appear and NONE are marked completed before server responds
+    // Loading state: verify stages appear and NONE of the server stages are marked completed before server responds
     await expect(
-      page.getByText("Analyzing repository with RepoMind AI")
+      page.getByText("RepoMind AI Agent Execution")
     ).toBeVisible();
     await expect(
-      page.getByText("Reading repository information")
+      page.getByText("Fetching repository information")
     ).toBeVisible();
     await expect(page.getByText("Completed stages:")).toHaveCount(0);
 
     // Now allow the backend response to complete
     releaseResponse();
 
-    // After backend responds: completed stages & all sections render
+    // After backend responds: completed stages, intelligence, & all sections render
     await expect(page.getByText("Completed stages:")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Repository Intelligence" })
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Download \.md/i })
+    ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: /vercel \/ ai/i })
     ).toBeVisible();
@@ -236,7 +242,7 @@ test.describe("RepoMind AI QA Suite", () => {
     ).toBeVisible();
   });
 
-  test("2: Invalid GitHub URL shows friendly validation error without calling backend", async ({
+  test("2: Invalid GitHub URL, Vercel URL, and unsupported GitHub path show friendly validation errors without calling backend", async ({
     page,
   }) => {
     let apiCalled = false;
@@ -246,11 +252,34 @@ test.describe("RepoMind AI QA Suite", () => {
     });
 
     await page.goto("/");
-    await submitRepoUrl(page, "https://gitlab.com/org/repo");
+    await submitRepoUrl(page, "https://my-app.vercel.app");
 
     await expect(
       page.locator('[role="alert"]:not(#__next-route-announcer__)')
     ).toContainText(/Only public GitHub repository URLs/i);
+
+    await submitRepoUrl(page, "https://github.com/vercel/ai/issues");
+    await expect(
+      page.locator('[role="alert"]:not(#__next-route-announcer__)')
+    ).toContainText(/Unsupported GitHub path/i);
+
+    expect(apiCalled).toBe(false);
+  });
+
+  test("2b: Clicking example repo fills input without auto-starting analysis", async ({
+    page,
+  }) => {
+    let apiCalled = false;
+    await page.route("**/api/analyze", async (route) => {
+      apiCalled = true;
+      await route.abort();
+    });
+
+    await page.goto("/");
+    await page.getByRole("button", { name: /vercel\/ai/i }).click();
+    await expect(page.getByLabel("GitHub repository URL")).toHaveValue(
+      "https://github.com/vercel/ai"
+    );
     expect(apiCalled).toBe(false);
   });
 

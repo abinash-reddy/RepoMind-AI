@@ -1,4 +1,7 @@
+"use client";
+
 import {
+  Download,
   ExternalLink,
   GitBranch,
   GitFork,
@@ -8,13 +11,37 @@ import {
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/ui/toast";
+import { buildMarkdownReport } from "@/lib/export-markdown";
 import type { RepositoryAnalysis } from "@/types/repository";
 
 interface OverviewSectionProps {
-  overview: RepositoryAnalysis["overview"];
+  analysis: RepositoryAnalysis;
 }
 
-export function OverviewSection({ overview }: OverviewSectionProps) {
+export function OverviewSection({ analysis }: OverviewSectionProps) {
+  const { overview } = analysis;
+  const { toast } = useToast();
+
+  const handleDownloadMarkdown = () => {
+    const md = buildMarkdownReport(analysis);
+    const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${overview.owner}-${overview.name}-analysis.md`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+
+    toast({
+      title: "Report downloaded",
+      description: `${overview.owner}-${overview.name}-analysis.md`,
+    });
+  };
+
   return (
     <section id="overview" className="scroll-mt-24">
       <Card>
@@ -27,74 +54,87 @@ export function OverviewSection({ overview }: OverviewSectionProps) {
                   {overview.lastUpdatedSample}
                 </Badge>
               </div>
-              <CardTitle className="text-2xl font-bold tracking-tight text-slate-900">
-                <span className="text-slate-500 font-normal">
+              <CardTitle className="text-2xl font-bold tracking-tight text-[#0049B7]">
+                <span className="text-[#526078] font-normal">
                   {overview.owner} /{" "}
                 </span>
                 {overview.name}
               </CardTitle>
-              <p className="max-w-2xl text-sm leading-relaxed text-slate-600">
+              <p className="max-w-2xl text-sm leading-relaxed text-[#526078]">
                 {overview.description}
               </p>
             </div>
 
-            <a
-              href={overview.url}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-medium text-slate-700 transition-colors hover:border-violet-300 hover:bg-violet-50/50 hover:text-violet-900"
-            >
-              <span>Open on GitHub</span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </a>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleDownloadMarkdown}
+                className="h-10 gap-1.5"
+              >
+                <Download className="h-3.5 w-3.5 text-[#FF1D58]" />
+                <span>Download .md</span>
+              </Button>
+
+              <a
+                href={overview.url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl bg-[#0049B7] px-4 text-xs font-medium text-white transition-colors hover:bg-[#003b96]"
+              >
+                <span>Open on GitHub</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            </div>
           </div>
         </CardHeader>
 
         <CardContent className="space-y-5">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5">
-              <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-                <User className="h-3.5 w-3.5 text-indigo-500" />
+            <div className="rounded-xl border border-[#E5EAF2] bg-[#F8FAFC] p-3.5">
+              <div className="flex items-center gap-2 text-xs font-medium text-[#526078]">
+                <User className="h-3.5 w-3.5 text-[#0049B7]" />
                 <span>Owner</span>
               </div>
-              <p className="mt-1 font-mono text-sm font-semibold text-slate-900">
+              <p className="mt-1 font-mono text-sm font-semibold text-[#101828]">
                 {overview.owner}
               </p>
             </div>
 
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5">
-              <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-                <GitBranch className="h-3.5 w-3.5 text-violet-500" />
+            <div className="rounded-xl border border-[#E5EAF2] bg-[#F8FAFC] p-3.5">
+              <div className="flex items-center gap-2 text-xs font-medium text-[#526078]">
+                <GitBranch className="h-3.5 w-3.5 text-[#FF1D58]" />
                 <span>Default Branch</span>
               </div>
-              <p className="mt-1 font-mono text-sm font-semibold text-slate-900">
+              <p className="mt-1 font-mono text-sm font-semibold text-[#101828]">
                 {overview.defaultBranch}
               </p>
             </div>
 
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5">
-              <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-                <Star className="h-3.5 w-3.5 text-blue-500" />
+            <div className="rounded-xl border border-[#E5EAF2] bg-[#F8FAFC] p-3.5">
+              <div className="flex items-center gap-2 text-xs font-medium text-[#526078]">
+                <Star className="h-3.5 w-3.5 text-[#F75990]" />
                 <span>Stars</span>
               </div>
-              <p className="mt-1 text-sm font-semibold text-slate-900">
+              <p className="mt-1 text-sm font-semibold text-[#101828]">
                 {overview.stars ?? (
-                  <span className="font-normal text-slate-400">
-                    Not available in sample
+                  <span className="font-normal text-[#526078]">
+                    Unavailable
                   </span>
                 )}
               </p>
             </div>
 
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5">
-              <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-                <GitFork className="h-3.5 w-3.5 text-purple-500" />
+            <div className="rounded-xl border border-[#E5EAF2] bg-[#F8FAFC] p-3.5">
+              <div className="flex items-center gap-2 text-xs font-medium text-[#526078]">
+                <GitFork className="h-3.5 w-3.5 text-[#00D0FF]" />
                 <span>Forks</span>
               </div>
-              <p className="mt-1 text-sm font-semibold text-slate-900">
+              <p className="mt-1 text-sm font-semibold text-[#101828]">
                 {overview.forks ?? (
                   <span className="font-normal text-slate-400">
-                    Not available in sample
+                    Unavailable
                   </span>
                 )}
               </p>

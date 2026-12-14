@@ -24,6 +24,29 @@ function getClientKey(request: Request): string {
   return request.headers.get("x-real-ip") ?? "local-client";
 }
 
+function mapAnalyzeError(err: unknown): {
+  message: string;
+  status: number;
+  code?: string;
+} {
+  if (err instanceof GitHubServiceError) {
+    return { message: err.message, status: err.status, code: err.code };
+  }
+  if (err instanceof AgentExecutionError) {
+    return { message: err.message, status: err.status };
+  }
+  if (err instanceof Error && err.name === "AbortError") {
+    return {
+      message: "Repository analysis timed out or was cancelled.",
+      status: 504,
+    };
+  }
+  return {
+    message: "Unable to complete AI repository analysis at this time.",
+    status: 500,
+  };
+}
+
 export async function POST(request: Request) {
   const clientKey = getClientKey(request);
   const rateLimit = checkRateLimit(clientKey, 10, 60_000);
@@ -73,6 +96,60 @@ export async function POST(request: Request) {
     );
   }
 
+  const wantsStream =
+    request.headers.get("accept")?.includes("application/x-ndjson") ?? false;
+
+  if (wantsStream) {
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream({
+      async start(controller) {
+        const send = (payload: unknown) => {
+          controller.enqueue(encoder.encode(`${JSON.stringify(payload)}\n`));
+        };
+
+        try {
+          send({
+            type: "stage",
+            stageId: "validate",
+            status: "completed",
+            toolName: "parseGitHubRepoInput",
+            message: `Validated ${parsed.fullName}`,
+          });
+
+          const { analysis } = await runRepoMindAgent(
+            parsed.owner,
+            parsed.repo,
+            {
+              abortSignal: request.signal,
+              onStageEvent: (event) => send({ type: "stage", ...event }),
+            }
+          );
+
+          send({ type: "complete", analysis });
+        } catch (err) {
+          const mapped = mapAnalyzeError(err);
+          send({
+            type: "error",
+            error: mapped.message,
+            status: mapped.status,
+            code: mapped.code,
+          });
+        } finally {
+          controller.close();
+        }
+      },
+    });
+
+    return new Response(stream, {
+      status: 200,
+      headers: {
+        "Content-Type": "application/x-ndjson; charset=utf-8",
+        "Cache-Control": "no-cache",
+        "X-RateLimit-Remaining": String(rateLimit.remaining),
+      },
+    });
+  }
+
   try {
     const { analysis } = await runRepoMindAgent(parsed.owner, parsed.repo, {
       abortSignal: request.signal,
@@ -85,34 +162,10 @@ export async function POST(request: Request) {
       },
     });
   } catch (err) {
-    if (err instanceof GitHubServiceError) {
-      return NextResponse.json(
-        {
-          error: err.message,
-          code: err.code,
-        },
-        { status: err.status }
-      );
-    }
-
-    if (err instanceof AgentExecutionError) {
-      return NextResponse.json(
-        { error: err.message },
-        { status: err.status }
-      );
-    }
-
-    if (err instanceof Error && err.name === "AbortError") {
-      return NextResponse.json(
-        { error: "Repository analysis timed out or was cancelled." },
-        { status: 504 }
-      );
-    }
-
-    // Never expose internal stack traces or secret values to the browser
+    const mapped = mapAnalyzeError(err);
     return NextResponse.json(
-      { error: "Unable to complete AI repository analysis at this time." },
-      { status: 500 }
+      { error: mapped.message, ...(mapped.code ? { code: mapped.code } : {}) },
+      { status: mapped.status }
     );
   }
 }

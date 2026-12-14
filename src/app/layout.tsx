@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { ToastProvider } from "@/components/ui/toast";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,9 +14,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "RepoMind AI — Understand any GitHub repository in seconds",
+  title: "RepoMind AI — Understand Any Codebase. Discover What's Inside.",
   description:
-    "AI-powered GitHub repository analyst for architecture mapping, technology stack detection, installation guidance, and grounded code Q&A.",
+    "AI-powered GitHub repository intelligence platform. Analyze architecture, detect technologies, explore project files, and ask grounded developer questions.",
 };
 
 export default function RootLayout({
@@ -28,8 +29,8 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-white text-slate-900">
-        {children}
+      <body className="min-h-full flex flex-col bg-white text-[#101828]">
+        <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
   );

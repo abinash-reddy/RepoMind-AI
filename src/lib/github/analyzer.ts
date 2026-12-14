@@ -21,11 +21,11 @@ import type {
 } from "@/types/repository";
 
 const LANGUAGE_COLOR_PALETTE = [
-  "bg-indigo-500",
-  "bg-blue-500",
-  "bg-violet-500",
-  "bg-purple-400",
-  "bg-sky-400",
+  "bg-[#0049B7]",
+  "bg-[#FF1D58]",
+  "bg-[#00D0FF]",
+  "bg-[#F75990]",
+  "bg-[#FFF685]",
 ];
 
 const KNOWN_CONFIG_PURPOSES: Record<string, string> = {
@@ -465,7 +465,7 @@ export async function analyzePublicGitHubRepository(
               {
                 name: info.primaryLanguage ?? "Unknown",
                 percentage: 100,
-                colorClass: "bg-indigo-500",
+                colorClass: "bg-[#0049B7]",
               },
             ],
       configFiles,

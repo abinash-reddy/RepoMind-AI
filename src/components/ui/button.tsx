@@ -3,19 +3,23 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0049B7]/40 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 text-white shadow-sm shadow-indigo-500/20 hover:from-indigo-700 hover:via-violet-700 hover:to-purple-700 active:scale-[0.99]",
+          "bg-[#FF1D58] text-white shadow-sm shadow-[#FF1D58]/20 hover:bg-[#e1164c] hover:shadow-md hover:shadow-[#FF1D58]/25 active:scale-[0.99]",
         secondary:
-          "bg-violet-50 text-violet-900 border border-violet-200/80 hover:bg-violet-100/80",
+          "bg-[#0049B7] text-white shadow-sm shadow-[#0049B7]/20 hover:bg-[#003b96] active:scale-[0.99]",
         outline:
-          "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-violet-200 hover:text-violet-900",
+          "border border-[#E5EAF2] bg-white text-[#101828] hover:border-[#0049B7] hover:bg-[#F8FAFC] hover:text-[#0049B7]",
         ghost:
-          "text-slate-600 hover:bg-violet-50/70 hover:text-violet-900",
-        link: "text-indigo-600 underline-offset-4 hover:underline",
+          "text-[#526078] hover:bg-[#F8FAFC] hover:text-[#101828]",
+        info:
+          "bg-[#00D0FF] text-[#101828] font-semibold hover:bg-[#00bce8]",
+        highlight:
+          "bg-[#FFF685] text-[#101828] font-semibold border border-[#101828]/10 hover:bg-[#fff25c]",
+        link: "text-[#0049B7] underline-offset-4 hover:underline",
       },
       size: {
         default: "h-10 px-4 py-2",

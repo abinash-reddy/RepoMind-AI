@@ -23,11 +23,11 @@ export function TechStackSection({
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0049B7]/10 text-[#0049B7]">
               <Code2 className="h-4 w-4" />
             </div>
             <div>
-              <CardTitle>Technology Stack</CardTitle>
+              <CardTitle className="text-[#0049B7]">Technology Stack</CardTitle>
               <CardDescription>
                 Languages, configuration files, and frameworks supported by
                 repository evidence
@@ -73,8 +73,8 @@ export function TechStackSection({
           <div className="grid gap-6 lg:grid-cols-2">
             {/* Detected Config Files */}
             <div className="space-y-3">
-              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                <FileCog className="h-3.5 w-3.5 text-violet-500" />
+              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#526078]">
+                <FileCog className="h-3.5 w-3.5 text-[#FF1D58]" />
                 <span>Detected Configuration Files</span>
               </div>
               <div className="space-y-2">
@@ -143,22 +143,22 @@ export function TechStackSection({
 
           {/* Important Dependencies */}
           {importantDependencies && importantDependencies.length > 0 && (
-            <div className="space-y-3 border-t border-slate-100 pt-5">
-              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                <Package className="h-3.5 w-3.5 text-purple-500" />
+            <div className="space-y-3 border-t border-[#E5EAF2] pt-5">
+              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#526078]">
+                <Package className="h-3.5 w-3.5 text-[#0049B7]" />
                 <span>Important Dependencies</span>
               </div>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {importantDependencies.map((dep) => (
                   <div
                     key={`${dep.name}-${dep.evidence}`}
-                    className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-slate-50/40 p-3.5"
+                    className="flex flex-col justify-between rounded-xl border border-[#E5EAF2] bg-[#F8FAFC] p-3.5"
                   >
                     <div>
-                      <p className="font-mono text-xs font-semibold text-slate-900">
+                      <p className="font-mono text-xs font-semibold text-[#101828]">
                         {dep.name}
                       </p>
-                      <p className="mt-1 text-xs text-slate-600">
+                      <p className="mt-1 text-xs text-[#526078]">
                         {dep.purpose}
                       </p>
                     </div>
@@ -166,7 +166,7 @@ export function TechStackSection({
                       href={dep.githubUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-3 inline-flex items-center gap-1 font-mono text-[11px] text-indigo-600 hover:text-violet-700"
+                      className="mt-3 inline-flex items-center gap-1 font-mono text-[11px] text-[#0049B7] hover:text-[#FF1D58]"
                     >
                       <span className="truncate">{dep.evidence}</span>
                       <ExternalLink className="h-3 w-3 shrink-0" />

@@ -36,8 +36,10 @@ describe("parseGitHubRepoInput", () => {
     expect(parseGitHubRepoInput("javascript:alert(1)").parsed).toBeNull();
   });
 
-  it("rejects unsupported hosts and local addresses (SSRF protection)", () => {
+  it("rejects unsupported hosts, Vercel URLs, and local addresses (SSRF protection)", () => {
     expect(parseGitHubRepoInput("https://gitlab.com/vercel/ai").parsed).toBeNull();
+    expect(parseGitHubRepoInput("https://my-app.vercel.app").parsed).toBeNull();
+    expect(parseGitHubRepoInput("https://vercel.com/templates/ai").parsed).toBeNull();
     expect(parseGitHubRepoInput("https://127.0.0.1/vercel/ai").parsed).toBeNull();
     expect(parseGitHubRepoInput("https://localhost/vercel/ai").parsed).toBeNull();
     expect(parseGitHubRepoInput("https://evil.github.com.attacker.tld/a/b").parsed).toBeNull();
@@ -48,8 +50,11 @@ describe("parseGitHubRepoInput", () => {
     expect(parseGitHubRepoInput("https://github.com:8443/vercel/ai").parsed).toBeNull();
   });
 
-  it("rejects URLs missing repository name or containing traversal segments", () => {
+  it("rejects URLs missing repository name, unsupported GitHub subpaths, or traversal segments", () => {
     expect(parseGitHubRepoInput("https://github.com/vercel").parsed).toBeNull();
+    expect(parseGitHubRepoInput("https://github.com/vercel/ai/issues").parsed).toBeNull();
+    expect(parseGitHubRepoInput("https://github.com/vercel/ai/blob/main/README.md").parsed).toBeNull();
+    expect(parseGitHubRepoInput("https://github.com/vercel/ai?tab=readme").parsed).toBeNull();
     expect(parseGitHubRepoInput("https://github.com/vercel/..").parsed).toBeNull();
   });
 });

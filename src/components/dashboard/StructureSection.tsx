@@ -43,7 +43,7 @@ function TreeNodeRow({
   return (
     <div>
       <div
-        className="group flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-sm transition-colors hover:bg-violet-50/60"
+        className="group flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-sm transition-colors hover:bg-white"
         style={{ paddingLeft: `${depth * 18 + 10}px` }}
       >
         <div className="flex min-w-0 items-center gap-2">
@@ -51,7 +51,7 @@ function TreeNodeRow({
             <button
               type="button"
               onClick={() => togglePath(node.path)}
-              className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-slate-400 hover:bg-violet-100 hover:text-violet-700 cursor-pointer"
+              className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-[#526078] hover:bg-[#0049B7]/10 hover:text-[#0049B7] cursor-pointer"
               aria-label={isExpanded ? `Collapse ${node.name}` : `Expand ${node.name}`}
             >
               {isExpanded ? (
@@ -66,12 +66,12 @@ function TreeNodeRow({
 
           {isDir ? (
             isExpanded ? (
-              <FolderOpen className="h-4 w-4 shrink-0 text-violet-600" />
+              <FolderOpen className="h-4 w-4 shrink-0 text-[#FF1D58]" />
             ) : (
-              <Folder className="h-4 w-4 shrink-0 text-indigo-500" />
+              <Folder className="h-4 w-4 shrink-0 text-[#0049B7]" />
             )
           ) : (
-            <FileCode2 className="h-4 w-4 shrink-0 text-slate-400" />
+            <FileCode2 className="h-4 w-4 shrink-0 text-[#526078]" />
           )}
 
           <button
@@ -79,15 +79,15 @@ function TreeNodeRow({
             onClick={() => hasChildren && togglePath(node.path)}
             className={`truncate font-mono text-xs ${
               isDir
-                ? "font-semibold text-slate-800"
-                : "font-normal text-slate-700"
-            } ${hasChildren ? "cursor-pointer hover:text-violet-700" : "cursor-default"}`}
+                ? "font-semibold text-[#101828]"
+                : "font-normal text-[#526078]"
+            } ${hasChildren ? "cursor-pointer hover:text-[#0049B7]" : "cursor-default"}`}
           >
             {node.name}
           </button>
 
           {node.summary && (
-            <span className="hidden truncate text-xs text-slate-400 md:inline">
+            <span className="hidden truncate text-xs text-[#526078]/80 md:inline">
               — {node.summary}
             </span>
           )}
@@ -97,7 +97,7 @@ function TreeNodeRow({
           href={node.githubUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium text-slate-500 opacity-80 transition-all hover:bg-white hover:text-indigo-600 group-hover:opacity-100"
+          className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium text-[#526078] opacity-85 transition-all hover:bg-[#F8FAFC] hover:text-[#0049B7] group-hover:opacity-100"
         >
           <span>GitHub</span>
           <ExternalLink className="h-3 w-3" />
@@ -168,11 +168,13 @@ export function StructureSection({
       <Card>
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-50 text-violet-600">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0049B7]/10 text-[#0049B7]">
               <FolderTree className="h-4 w-4" />
             </div>
             <div>
-              <CardTitle>Repository Structure</CardTitle>
+              <CardTitle className="text-[#0049B7]">
+                Repository Structure
+              </CardTitle>
               <CardDescription>
                 Interactive folder tree with direct links to GitHub paths
               </CardDescription>
@@ -198,15 +200,15 @@ export function StructureSection({
                   href={item.githubUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="group flex flex-col justify-between rounded-xl border border-slate-200/80 bg-white p-3 transition-colors hover:border-violet-300 hover:bg-violet-50/40"
+                  className="group flex flex-col justify-between rounded-xl border border-[#E5EAF2] bg-white p-3 transition-colors hover:border-[#0049B7] hover:bg-[#F8FAFC]"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate font-mono text-xs font-semibold text-slate-900 group-hover:text-violet-800">
+                    <span className="truncate font-mono text-xs font-semibold text-[#101828] group-hover:text-[#0049B7]">
                       {item.path}
                     </span>
-                    <ExternalLink className="h-3 w-3 shrink-0 text-slate-400 group-hover:text-violet-600" />
+                    <ExternalLink className="h-3 w-3 shrink-0 text-[#526078] group-hover:text-[#FF1D58]" />
                   </div>
-                  <p className="mt-1 text-xs text-slate-600">{item.role}</p>
+                  <p className="mt-1 text-xs text-[#526078]">{item.role}</p>
                 </a>
               ))}
             </div>

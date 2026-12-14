@@ -118,18 +118,20 @@ export function AssistantSection({ repo }: AssistantSectionProps) {
         <CardHeader>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-50 text-violet-600">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FF1D58]/10 text-[#FF1D58]">
                 <MessageSquareText className="h-4 w-4" />
               </div>
               <div>
-                <CardTitle>AI Repository Assistant</CardTitle>
+                <CardTitle className="text-[#0049B7]">
+                  AI Repository Assistant
+                </CardTitle>
                 <CardDescription>
                   Ask follow-up questions grounded in retrieved repository
                   information
                 </CardDescription>
               </div>
             </div>
-            <Badge variant="lavender">Live File Retrieval</Badge>
+            <Badge variant="pink">Live File Retrieval</Badge>
           </div>
         </CardHeader>
 
@@ -141,7 +143,7 @@ export function AssistantSection({ repo }: AssistantSectionProps) {
                 key={q}
                 type="button"
                 onClick={() => askQuestion(q)}
-                className="rounded-full border border-violet-200/80 bg-violet-50/60 px-3 py-1.5 text-xs font-medium text-violet-800 transition-colors hover:bg-violet-100 cursor-pointer"
+                className="rounded-full border border-[#0049B7]/25 bg-[#F8FAFC] px-3 py-1.5 text-xs font-medium text-[#0049B7] transition-colors hover:border-[#0049B7] hover:bg-white cursor-pointer"
               >
                 {q}
               </button>
@@ -149,7 +151,7 @@ export function AssistantSection({ repo }: AssistantSectionProps) {
           </div>
 
           {/* Conversation Thread */}
-          <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/50 p-4 max-h-96 overflow-y-auto">
+          <div className="space-y-3 rounded-2xl border border-[#E5EAF2] bg-[#F8FAFC] p-4 max-h-96 overflow-y-auto">
             {messages.map((msg) => (
               <div
                 key={msg.id}
@@ -160,12 +162,12 @@ export function AssistantSection({ repo }: AssistantSectionProps) {
                 <div
                   className={`max-w-[85%] rounded-2xl px-4 py-3 text-xs sm:text-sm leading-relaxed ${
                     msg.role === "user"
-                      ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-xs"
-                      : "border border-slate-200/80 bg-white text-slate-800"
+                      ? "bg-[#0049B7] text-white shadow-xs"
+                      : "border border-[#E5EAF2] bg-white text-[#101828]"
                   }`}
                 >
                   {msg.role === "assistant" && (
-                    <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-violet-700">
+                    <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-[#FF1D58]">
                       <Sparkles className="h-3 w-3" />
                       <span>RepoMind Analyst</span>
                     </div>
@@ -173,17 +175,17 @@ export function AssistantSection({ repo }: AssistantSectionProps) {
                   <p>{msg.content}</p>
 
                   {msg.citations && msg.citations.length > 0 && (
-                    <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-slate-100 pt-2">
+                    <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-[#E5EAF2] pt-2">
                       {msg.citations.map((c) => (
                         <a
                           key={c.path}
                           href={c.url}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 rounded-md border border-indigo-100 bg-indigo-50/60 px-2 py-0.5 font-mono text-[11px] text-indigo-700 hover:bg-indigo-100"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#00D0FF]/50 bg-[#00D0FF]/12 px-2 py-0.5 font-mono text-[11px] text-[#101828] hover:border-[#0049B7] hover:text-[#0049B7]"
                         >
                           <span>{c.label}</span>
-                          <ExternalLink className="h-2.5 w-2.5" />
+                          <ExternalLink className="h-2.5 w-2.5 text-[#0049B7]" />
                         </a>
                       ))}
                     </div>

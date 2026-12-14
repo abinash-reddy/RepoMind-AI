@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import {
+  Activity,
   BookMarked,
   CheckCircle2,
   Code2,
@@ -13,8 +14,9 @@ import {
   Terminal,
 } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
-import { AGENT_ACTIVITY_STAGES } from "@/components/dashboard/AgentActivityLoader";
+import { AGENT_STAGE_DEFINITIONS } from "@/components/dashboard/AgentActivityLoader";
 import { OverviewSection } from "@/components/dashboard/OverviewSection";
+import { IntelligenceSection } from "@/components/dashboard/IntelligenceSection";
 import { TechStackSection } from "@/components/dashboard/TechStackSection";
 import { StructureSection } from "@/components/dashboard/StructureSection";
 import { ArchitectureSection } from "@/components/dashboard/ArchitectureSection";
@@ -29,12 +31,13 @@ interface AnalysisDashboardProps {
 
 const SECTIONS = [
   { id: "overview", label: "Overview", icon: BookMarked },
+  { id: "intelligence", label: "Intelligence", icon: Activity },
   { id: "tech-stack", label: "Tech Stack", icon: Code2 },
-  { id: "structure", label: "Structure", icon: FolderTree },
+  { id: "structure", label: "Folder Explorer", icon: FolderTree },
   { id: "architecture", label: "Architecture", icon: Network },
   { id: "installation", label: "Installation", icon: Terminal },
-  { id: "assistant", label: "AI Assistant", icon: MessageSquareText },
   { id: "recommendations", label: "Recommendations", icon: Lightbulb },
+  { id: "assistant", label: "AI Assistant", icon: MessageSquareText },
 ] as const;
 
 export function AnalysisDashboard({ analysis }: AnalysisDashboardProps) {
@@ -42,35 +45,37 @@ export function AnalysisDashboard({ analysis }: AnalysisDashboardProps) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* Backend-Confirmed Live Analysis Banner */}
+      {/* Backend-Confirmed Live Analysis Banner (Electric Cyan info indicator) */}
       <Alert variant="info" className="mb-4">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#0049B7]" />
         <div className="text-xs sm:text-sm leading-relaxed">
-          <span className="font-semibold">Live GitHub & AI Analysis:</span>{" "}
+          <span className="font-semibold text-[#101828]">
+            Live GitHub &amp; AI Analysis:
+          </span>{" "}
           Retrieved read-only metadata, language breakdown, and{" "}
           {analysis.treeTruncated
             ? `the first 250 of ${analysis.totalTreeEntries} tree entries`
             : "repository structure"}{" "}
           for{" "}
-          <span className="font-mono font-semibold">
+          <span className="font-mono font-semibold text-[#0049B7]">
             {analysis.overview.fullName}
           </span>
           . Repository files are treated as untrusted data.
         </div>
       </Alert>
 
-      {/* Confirmed Completed Stages (rendered only after backend 200 response) */}
-      <div className="mb-6 flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200/80 bg-slate-50/50 px-4 py-2.5">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mr-1">
+      {/* Confirmed Completed Stages (Soft Yellow + Royal Blue highlights) */}
+      <div className="mb-6 flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5EAF2] bg-white px-4 py-2.5 shadow-2xs">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#526078] mr-1">
           Completed stages:
         </span>
-        {AGENT_ACTIVITY_STAGES.map((stage) => (
+        {AGENT_STAGE_DEFINITIONS.map((stage) => (
           <span
-            key={stage}
-            className="inline-flex items-center gap-1 rounded-full border border-indigo-200/80 bg-white px-2.5 py-0.5 text-[11px] font-medium text-indigo-800"
+            key={stage.id}
+            className="inline-flex items-center gap-1 rounded-full border border-[#101828]/10 bg-[#FFF685]/60 px-2.5 py-0.5 text-[11px] font-medium text-[#101828]"
           >
-            <CheckCircle2 className="h-3 w-3 text-indigo-600" />
-            <span>{stage}</span>
+            <CheckCircle2 className="h-3 w-3 text-[#0049B7]" />
+            <span>{stage.label}</span>
           </span>
         ))}
       </div>
@@ -87,8 +92,8 @@ export function AnalysisDashboard({ analysis }: AnalysisDashboardProps) {
               onClick={() => setActiveSection(sec.id)}
               className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
                 isActive
-                  ? "border-violet-300 bg-violet-50 text-violet-800"
-                  : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                  ? "border-[#FF1D58] bg-[#FF1D58] text-white"
+                  : "border-[#E5EAF2] bg-white text-[#101828] hover:border-[#0049B7]"
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -101,9 +106,9 @@ export function AnalysisDashboard({ analysis }: AnalysisDashboardProps) {
       <div className="grid gap-8 lg:grid-cols-[230px_1fr]">
         {/* Desktop Sticky Navigation */}
         <aside className="hidden lg:block">
-          <div className="sticky top-24 space-y-1.5 rounded-2xl border border-slate-200/80 bg-white p-3">
-            <p className="px-2.5 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Analysis Sections
+          <div className="sticky top-24 space-y-1.5 rounded-2xl border border-[#E5EAF2] bg-white p-3 shadow-2xs">
+            <p className="px-2.5 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#526078]">
+              Workspace Sections
             </p>
             {SECTIONS.map((sec) => {
               const Icon = sec.icon;
@@ -115,13 +120,13 @@ export function AnalysisDashboard({ analysis }: AnalysisDashboardProps) {
                   onClick={() => setActiveSection(sec.id)}
                   className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium transition-colors ${
                     isActive
-                      ? "bg-violet-50 text-violet-900 border border-violet-200/80"
-                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                      ? "bg-[#0049B7] text-white"
+                      : "text-[#101828] hover:bg-[#F8FAFC] hover:text-[#0049B7]"
                   }`}
                 >
                   <Icon
                     className={`h-4 w-4 ${
-                      isActive ? "text-violet-600" : "text-slate-400"
+                      isActive ? "text-[#FFF685]" : "text-[#526078]"
                     }`}
                   />
                   <span>{sec.label}</span>
@@ -133,7 +138,8 @@ export function AnalysisDashboard({ analysis }: AnalysisDashboardProps) {
 
         {/* Dashboard Content */}
         <div className="space-y-6 min-w-0">
-          <OverviewSection overview={analysis.overview} />
+          <OverviewSection analysis={analysis} />
+          <IntelligenceSection analysis={analysis} />
           <TechStackSection
             techStack={analysis.techStack}
             importantDependencies={analysis.importantDependencies}
@@ -148,8 +154,8 @@ export function AnalysisDashboard({ analysis }: AnalysisDashboardProps) {
             evidenceLinks={analysis.evidenceLinks}
           />
           <InstallationSection installation={analysis.installation} />
-          <AssistantSection key={analysis.id} repo={analysis} />
           <RecommendationsSection recommendations={analysis.recommendations} />
+          <AssistantSection key={analysis.id} repo={analysis} />
         </div>
       </div>
     </div>

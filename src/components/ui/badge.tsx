@@ -7,14 +7,16 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "border-indigo-200 bg-indigo-50 text-indigo-700",
-        lavender: "border-violet-200 bg-violet-50 text-violet-700",
-        blue: "border-blue-200 bg-blue-50 text-blue-700",
-        purple: "border-purple-200 bg-purple-50 text-purple-700",
-        outline: "border-slate-200 bg-white text-slate-700",
-        muted: "border-slate-200/80 bg-slate-50 text-slate-600",
-        amber: "border-amber-200 bg-amber-50 text-amber-800",
-        rose: "border-rose-200 bg-rose-50 text-rose-700",
+        default: "border-[#FF1D58]/25 bg-[#FF1D58]/10 text-[#FF1D58]",
+        pink: "border-[#FF1D58]/25 bg-[#FF1D58]/10 text-[#FF1D58]",
+        lavender: "border-[#F75990]/35 bg-[#F75990]/12 text-[#c81e5a]",
+        blue: "border-[#0049B7]/25 bg-[#0049B7]/10 text-[#0049B7]",
+        purple: "border-[#0049B7]/25 bg-[#0049B7]/10 text-[#0049B7]",
+        cyan: "border-[#00D0FF]/50 bg-[#00D0FF]/15 text-[#101828]",
+        amber: "border-[#101828]/15 bg-[#FFF685] text-[#101828]",
+        outline: "border-[#E5EAF2] bg-white text-[#101828]",
+        muted: "border-[#E5EAF2] bg-[#F8FAFC] text-[#526078]",
+        rose: "border-[#F75990]/35 bg-[#F75990]/15 text-[#b4184f]",
       },
     },
     defaultVariants: {

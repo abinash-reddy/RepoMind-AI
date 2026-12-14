@@ -10,8 +10,9 @@ const GITHUB_REPO_REGEX = /^[a-zA-Z0-9._-]+$/;
 
 /**
  * Safely parses and validates a public GitHub HTTPS repository URL.
- * Rejects non-HTTPS protocols, embedded credentials, unsupported hosts,
- * IP literals, and invalid owner/repo segments to prevent SSRF.
+ * Only accepts `https://github.com/<owner>/<repo>` (optional trailing `/` or `.git`).
+ * Rejects Vercel URLs, other domains, malformed URLs, embedded credentials,
+ * custom ports, query/hash fragments, and unsupported GitHub subpaths.
  */
 export function parseGitHubRepoInput(rawInput: string): {
   parsed: ParsedGitHubUrl | null;
@@ -34,7 +35,7 @@ export function parseGitHubRepoInput(rawInput: string): {
     return {
       parsed: null,
       error:
-        "Please enter a valid HTTPS GitHub URL (e.g. https://github.com/vercel/ai).",
+        "Please enter a valid HTTPS GitHub repository URL (e.g. https://github.com/vercel/ai).",
     };
   }
 
@@ -64,16 +65,24 @@ export function parseGitHubRepoInput(rawInput: string): {
     return {
       parsed: null,
       error:
-        "Only public GitHub repository URLs (github.com) are supported.",
+        "Only public GitHub repository URLs (github.com) are accepted. Vercel, deployment, and other website URLs are not supported.",
+    };
+  }
+
+  if (url.search || url.hash) {
+    return {
+      parsed: null,
+      error:
+        "Please enter the clean repository root URL without query parameters or hash fragments.",
     };
   }
 
   const segments = url.pathname.split("/").filter(Boolean);
-  if (segments.length < 2) {
+  if (segments.length !== 2) {
     return {
       parsed: null,
       error:
-        "Please include both the owner and repository name (e.g. https://github.com/vercel/ai).",
+        "Unsupported GitHub path. Enter a repository root URL with owner and name (e.g. https://github.com/vercel/ai).",
     };
   }
 
@@ -124,7 +133,9 @@ export function validateRepoFilePath(rawPath: string): string {
     normalized.includes("\\") ||
     normalized.includes("..")
   ) {
-    throw new Error("Invalid file path: path traversal or control characters are not allowed.");
+    throw new Error(
+      "Invalid file path: path traversal or control characters are not allowed."
+    );
   }
 
   const segments = normalized.split("/");
